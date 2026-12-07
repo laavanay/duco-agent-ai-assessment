@@ -1,7 +1,7 @@
 [
   {
     "step": 1,
-    "timestamp": "2026-12-07T11:03:57.760081+00:00",
+    "timestamp": "2026-12-07T11:08:28.535929+00:00",
     "node": "extract_documents",
     "event_type": "node_enter",
     "status": "ok",
@@ -41,7 +41,7 @@
   },
   {
     "step": 2,
-    "timestamp": "2026-12-07T11:03:57.763032+00:00",
+    "timestamp": "2026-12-07T11:08:28.538702+00:00",
     "node": "coding_validator",
     "event_type": "reflection",
     "status": "fail",
@@ -58,7 +58,7 @@
   },
   {
     "step": 3,
-    "timestamp": "2026-12-07T11:03:57.764008+00:00",
+    "timestamp": "2026-12-07T11:08:28.539169+00:00",
     "node": "clinical_code_enrichment",
     "event_type": "tool_call",
     "status": "ok",
@@ -78,7 +78,7 @@
   },
   {
     "step": 4,
-    "timestamp": "2026-12-07T11:03:57.764073+00:00",
+    "timestamp": "2026-12-07T11:08:28.539219+00:00",
     "node": "clinical_code_enrichment",
     "event_type": "tool_call",
     "status": "ok",
@@ -99,7 +99,7 @@
   },
   {
     "step": 5,
-    "timestamp": "2026-12-07T11:03:57.764143+00:00",
+    "timestamp": "2026-12-07T11:08:28.539274+00:00",
     "node": "clinical_code_enrichment",
     "event_type": "tool_call",
     "status": "ok",
@@ -118,7 +118,7 @@
   },
   {
     "step": 6,
-    "timestamp": "2026-12-07T11:03:57.764175+00:00",
+    "timestamp": "2026-12-07T11:08:28.539303+00:00",
     "node": "clinical_code_enrichment",
     "event_type": "tool_call",
     "status": "ok",
@@ -139,7 +139,7 @@
   },
   {
     "step": 7,
-    "timestamp": "2026-12-07T11:03:57.764195+00:00",
+    "timestamp": "2026-12-07T11:08:28.539320+00:00",
     "node": "clinical_code_enrichment",
     "event_type": "retry",
     "status": "ok",
@@ -150,7 +150,7 @@
   },
   {
     "step": 8,
-    "timestamp": "2026-12-07T11:03:57.764525+00:00",
+    "timestamp": "2026-12-07T11:08:28.539597+00:00",
     "node": "coding_validator",
     "event_type": "reflection",
     "status": "ok",
@@ -163,7 +163,7 @@
   },
   {
     "step": 9,
-    "timestamp": "2026-12-07T11:03:57.764998+00:00",
+    "timestamp": "2026-12-07T11:08:28.540008+00:00",
     "node": "cob_strategist",
     "event_type": "tool_call",
     "status": "ok",
@@ -187,7 +187,7 @@
   },
   {
     "step": 10,
-    "timestamp": "2026-12-07T11:03:57.765156+00:00",
+    "timestamp": "2026-12-07T11:08:28.540142+00:00",
     "node": "cob_strategist",
     "event_type": "tool_call",
     "status": "ok",
@@ -201,7 +201,7 @@
   },
   {
     "step": 11,
-    "timestamp": "2026-12-07T11:03:57.765359+00:00",
+    "timestamp": "2026-12-07T11:08:28.540540+00:00",
     "node": "cob_strategist",
     "event_type": "tool_call",
     "status": "ok",
@@ -216,7 +216,7 @@
   },
   {
     "step": 12,
-    "timestamp": "2026-12-07T11:03:57.765409+00:00",
+    "timestamp": "2026-12-07T11:08:28.540599+00:00",
     "node": "cob_strategist",
     "event_type": "tool_call",
     "status": "ok",
@@ -240,7 +240,7 @@
   },
   {
     "step": 13,
-    "timestamp": "2026-12-07T11:03:57.765451+00:00",
+    "timestamp": "2026-12-07T11:08:28.540648+00:00",
     "node": "cob_strategist",
     "event_type": "tool_call",
     "status": "ok",
@@ -254,7 +254,7 @@
   },
   {
     "step": 14,
-    "timestamp": "2026-12-07T11:03:57.765615+00:00",
+    "timestamp": "2026-12-07T11:08:28.540821+00:00",
     "node": "cob_strategist",
     "event_type": "tool_call",
     "status": "ok",
@@ -269,7 +269,7 @@
   },
   {
     "step": 15,
-    "timestamp": "2026-12-07T11:03:57.766122+00:00",
+    "timestamp": "2026-12-07T11:08:28.541339+00:00",
     "node": "financial_critic",
     "event_type": "critique",
     "status": "ok",
@@ -282,7 +282,7 @@
   },
   {
     "step": 16,
-    "timestamp": "2026-12-07T11:03:57.766800+00:00",
+    "timestamp": "2026-12-07T11:08:28.542006+00:00",
     "node": "generate_outputs",
     "event_type": "node_enter",
     "status": "ok",
@@ -297,7 +297,7 @@
   },
   {
     "step": 17,
-    "timestamp": "2026-12-07T11:03:57.767305+00:00",
+    "timestamp": "2026-12-07T11:08:28.542506+00:00",
     "node": "compliance_reviewer",
     "event_type": "reflection",
     "status": "ok",
@@ -347,7 +347,7 @@
   },
   {
     "step": 18,
-    "timestamp": "2026-12-07T11:04:22.144452+00:00",
+    "timestamp": "2026-12-07T11:08:36.914210+00:00",
     "node": "finalize_artifacts",
     "event_type": "output",
     "status": "ok",
