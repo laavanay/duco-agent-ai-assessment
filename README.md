@@ -4,6 +4,22 @@
 
 ---
 
+## Video Demo
+
+[![DuCO-Agent Walkthrough Demo](assets/demo_preview.gif)](assets/demo_walkthrough.mp4)
+
+> **Full Narrated HD Walkthrough:** Download or play [`assets/demo_walkthrough.mp4`](assets/demo_walkthrough.mp4) (1280×720 MP4, ~96s, narrated by `en-IN-NeerjaNeural`) — click the animated preview above or open the MP4 file directly.
+
+### Demo Chapters
+1. **Live Gemini 2.5 Flash CLI Run** — Per-document Vision/PDF telemetry (`0.98`–`1.00` confidence, `0` retries), clinical coding crosswalk, and deterministic INR totals (`₹1,10,100` COB savings).
+2. **Tab 1 — Multimodal Case Inputs** — Priya's crumpled/uncoded PT invoice, Aarav's surgical estimate, Kokilaben 3.0T MRI PDF text, and patient transcript.
+3. **Tab 2 — Cyclic Control Flow & Audit Trace** — 8-node LangGraph topology across all 3 reflection loops + live `coding_validator` critique and tool-call trace.
+4. **Tab 3 — Visual Cost Flow & COB Waterfalls** — Interactive Plotly Sankey, single-vs-dual savings chart (`81.10%` reduction), Sum Insured utilization, MPPR advisory, and itemized `Decimal` waterfalls.
+5. **Tab 4 — Pre-Authorization & COB Letters** — Compliance-verified ReportLab PDFs for Insurer2 (Primary), Insurer1 (Secondary COB), and Priya's PT reimbursement packet.
+6. **Tab 5 — Patient Audio Briefing** — In-app `en-IN-NeerjaNeural` MP3 player, transcript, and 3-step patient action plan.
+
+---
+
 ## Architecture & Cyclic LangGraph Control Flow
 
 Unlike linear `A -> B -> C` chains, DuCO-Agent orchestrates **8 LangGraph nodes** across **3 autonomous cyclic reflection loops**, logging every node transition, tool invocation, critique, and retry into `outputs/execution_trace.json`.
@@ -90,8 +106,8 @@ All financial calculations execute inside deterministic Python (`src/tools/cob_c
 | **Aarav Secondary COB PDF** | [`outputs/letters/preauth_insurer1_planA_aarav_secondary_cob.pdf`](outputs/letters/preauth_insurer1_planA_aarav_secondary_cob.pdf) | Concurrent secondary COB intimation to Insurer1 (Plan A) |
 | **Priya PT COB Packet PDF** | [`outputs/letters/cob_claim_packet_priya_pt.pdf`](outputs/letters/cob_claim_packet_priya_pt.pdf) | Post-service reimbursement & COB packet (Insurer1 → Insurer2) |
 | **Patient Audio Briefing** | [`outputs/audio_briefing.mp3`](outputs/audio_briefing.mp3) | Indian English neural voice (`en-IN-NeerjaNeural`) + transcript `.txt` |
-| **Auditable Execution Trace** | [`outputs/execution_trace.json`](outputs/execution_trace.json) | Step-by-step node transitions, tool calls, and critic loops |
-| **Consolidated Report** | [`outputs/final_report.json`](outputs/final_report.json) | Full structured COB results, policy states, and loop metrics |
+| **Auditable Execution Trace** | [`outputs/execution_trace.json`](outputs/execution_trace.json) | Step-by-step node transitions, tool calls, and critic loops from a live `gemini-2.5-flash` run |
+| **Consolidated Report** | [`outputs/final_report.json`](outputs/final_report.json) | Full structured COB results, policy states, and loop metrics from the live `gemini-2.5-flash` run |
 
 ---
 
@@ -141,6 +157,7 @@ duco-agent-ai-assessment/
 ├── app.py                              # 5-tab Streamlit dashboard
 ├── main.py                             # Headless Rich CLI runner
 ├── requirements.txt
+├── assets/                             # Walkthrough video (demo_walkthrough.mp4) & preview GIF
 ├── data/inputs/                        # Realistic multimodal inputs (PNG, PDF, JPG, TXT)
 ├── outputs/                            # Sankey HTML/PNG, Savings PNG, PDFs, MP3, Trace JSON
 ├── src/
