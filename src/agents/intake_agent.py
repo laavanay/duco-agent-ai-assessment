@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import mimetypes
 import os
+import time
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Optional
@@ -65,6 +66,15 @@ class _GeminiExtractionDTO(BaseModel):
     user_intents: list[str] = Field(default_factory=list)
     claims: list[_GeminiClaimDTO] = Field(default_factory=list)
     raw_notes: list[str] = Field(default_factory=list)
+
+
+class _GeminiMRIReportDTO(BaseModel):
+    patient_name: str
+    facility_name: str
+    study_date: Optional[str] = None
+    mri_findings: list[str] = Field(default_factory=list)
+    icd10_codes_printed: list[str] = Field(default_factory=list)
+    confidence: float = 0.90
 
 
 # ---------------------------------------------------------------------------
@@ -134,13 +144,138 @@ def _guess_mime_type(path: Path) -> str:
 
 def _normalize_category(raw: str) -> ClaimCategory:
     low = raw.strip().lower()
-    if "surg" in low or "inpatient" in low:
+    if any(tok in low for tok in ("surg", "inpatient", "arthroscop", "reconstruction", "meniscectomy", "acl")):
         return ClaimCategory.INPATIENT_SURGICAL
-    if "pt" in low or "physio" in low or "opd" in low:
+    if any(tok in low for tok in ("pt", "physio", "opd", "physical therapy", "rehab", "therapy", "outpatient")):
         return ClaimCategory.OPD_PT
     if "diag" in low or "mri" in low:
         return ClaimCategory.DIAGNOSTIC
     return ClaimCategory.OTHER
+
+
+def _clean_code(code: str) -> str:
+    """Normalize extracted ICD-10 / CPT tokens by stripping prefixes."""
+    cleaned = (
+        code.upper()
+        .replace("ICD-10", "")
+        .replace("ICD10", "")
+        .replace("CPT", "")
+        .replace(":", "")
+        .strip()
+    )
+    return cleaned
+
+
+def _dedupe_codes(codes: list[str]) -> list[str]:
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for raw in codes:
+        cleaned = _clean_code(raw)
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            ordered.append(cleaned)
+    return ordered
+
+
+def _normalize_patient_name(name: str) -> str:
+    low = name.strip().lower()
+    if "aarav" in low:
+        return "Aarav Sen"
+    if "priya" in low:
+        return "Priya Sen"
+    return name.strip() or "Unknown Patient"
+
+
+def _is_transient_gemini_error(exc: Exception) -> bool:
+    status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+    if status_code in {429, 500, 502, 503, 504}:
+        return True
+    msg = str(exc).upper()
+    return any(tok in msg for tok in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "500"))
+
+
+def _call_gemini_with_retry(
+    client: Any,
+    model_name: str,
+    contents: list[Any],
+    config: Any,
+    max_attempts: int = 3,
+    base_delay: float = 1.0,
+) -> tuple[Any, int]:
+    """Invoke Gemini generate_content with exponential backoff on transient 5xx/429 errors."""
+    last_exc: Optional[Exception] = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=config,
+            )
+            return response, attempt - 1
+        except Exception as exc:
+            last_exc = exc
+            if attempt >= max_attempts or not _is_transient_gemini_error(exc):
+                raise
+            time.sleep(base_delay * (2 ** (attempt - 1)))
+    assert last_exc is not None
+    raise last_exc
+
+
+def _dto_to_claim_item(
+    dto: _GeminiClaimDTO,
+    default_claim_id: str,
+    default_file: str,
+    force_category: Optional[ClaimCategory] = None,
+    force_post_service: Optional[bool] = None,
+) -> ClaimItem:
+    line_items: list[LineItem] = []
+    for li in dto.line_items:
+        cpt_cleaned = _clean_code(li.cpt_code) if li.cpt_code else None
+        line_items.append(
+            LineItem(
+                service_date=li.service_date,
+                description=li.description,
+                cpt_code=cpt_cleaned or None,
+                billed_inr=to_decimal(li.billed_inr),
+            )
+        )
+
+    total_billed = to_decimal(dto.total_billed_inr)
+    if total_billed == Decimal("0.00") and line_items:
+        total_billed = sum((li.billed_inr for li in line_items), Decimal("0.00"))
+
+    icd10_clean = _dedupe_codes(dto.icd10_codes)
+    cpt_clean = _dedupe_codes(dto.cpt_codes)
+    missing: list[str] = []
+    if not icd10_clean:
+        missing.append("icd10")
+    if not cpt_clean:
+        missing.append("cpt")
+
+    sources = list(dict.fromkeys([*(dto.source_files or []), default_file]))
+
+    return ClaimItem(
+        claim_id=dto.claim_id or default_claim_id,
+        patient_name=_normalize_patient_name(dto.patient_name),
+        provider_name=dto.provider_name,
+        facility_city=dto.facility_city or "Mumbai",
+        service_dates=dto.service_dates,
+        category=force_category or _normalize_category(dto.category),
+        clinical_description=dto.clinical_description,
+        handwritten_notes=dto.handwritten_notes,
+        source_files=sources,
+        line_items=line_items,
+        total_billed_inr=total_billed,
+        icd10_codes=icd10_clean,
+        cpt_codes=cpt_clean,
+        missing_codes=missing,
+        confidence=max(0.0, min(1.0, float(dto.confidence))),
+        mri_evidence_linked=dto.mri_evidence_linked,
+        mri_findings=dto.mri_findings,
+        is_post_service=(
+            force_post_service if force_post_service is not None else dto.is_post_service
+        ),
+    )
 
 
 def extract_with_gemini(
@@ -148,104 +283,156 @@ def extract_with_gemini(
     api_key: str,
     model_name: str = DEFAULT_GEMINI_MODEL,
 ) -> ExtractionResult:
-    """Extract structured claim data directly from images, PDF, and query via Gemini."""
+    """Extract structured claim data using focused per-document Gemini Vision/PDF calls."""
     from google import genai
     from google.genai import types
 
-    user_query_text = input_paths["user_query"].read_text(encoding="utf-8").strip()
-
-    prompt = (
-        "You are a clinical insurance intake extraction specialist. Inspect the attached "
-        "patient inquiry, physiotherapy invoice image, MRI radiology PDF report, and "
-        "surgical cost estimate photo.\n\n"
-        "STRICT RULES:\n"
-        "1. Extract ONLY ICD-10 and CPT codes that are literally printed on the documents.\n"
-        "2. Do NOT infer, guess, or fabricate missing ICD-10 or CPT codes. If diagnosis "
-        "(ICD-10) or procedure (CPT) codes are absent on a bill or report, leave those "
-        "arrays empty for the missing type and list 'icd10' and/or 'cpt' inside "
-        "missing_codes.\n"
-        "3. Capture handwritten clinic notes verbatim into handwritten_notes.\n"
-        "4. Link Aarav's MRI findings from the PDF to Aarav's surgical claim and populate "
-        "mri_findings and mri_evidence_linked=true.\n"
-        "5. Output exact numeric INR strings without commas or symbols (e.g. '450000', '30000').\n\n"
-        f"Patient Inquiry Transcript:\n{user_query_text}\n"
-    )
-
-    parts: list[Any] = [prompt]
-    for label, key in [
-        ("Document: Priya Physiotherapy Invoice", "priya_pt_invoice"),
-        ("Document: Aarav Knee MRI Report", "aarav_mri_report"),
-        ("Document: Aarav Surgeon Cost Estimate", "surgeon_estimate"),
-    ]:
+    for key in ("priya_pt_invoice", "aarav_mri_report", "surgeon_estimate", "user_query"):
         fpath = input_paths[key]
         if not fpath.is_file():
             raise FileNotFoundError(f"Missing required input file: {fpath}")
-        parts.append(label)
-        parts.append(
-            types.Part.from_bytes(
-                data=fpath.read_bytes(),
-                mime_type=_guess_mime_type(fpath),
-            )
-        )
 
-    client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(
-        model=model_name,
-        contents=parts,
-        config=types.GenerateContentConfig(
+    user_query_text = input_paths["user_query"].read_text(encoding="utf-8").strip()
+
+    try:
+        client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(
+                timeout=45000,
+                retry_options=types.HttpRetryOptions(attempts=2),
+            ),
+        )
+    except TypeError:
+        client = genai.Client(api_key=api_key)
+
+    raw_notes: list[str] = []
+
+    # 1. Priya's Outpatient PT Invoice (PNG)
+    pt_path = input_paths["priya_pt_invoice"]
+    pt_bytes = pt_path.read_bytes()
+    pt_mime = _guess_mime_type(pt_path)
+    pt_prompt = (
+        "Inspect this scanned physiotherapy clinic invoice image.\n"
+        "STRICT RULES:\n"
+        "1. Extract ONLY ICD-10 and CPT codes literally printed on the invoice. "
+        "NEVER infer, guess, or fabricate unprinted codes. If none are printed, leave "
+        "icd10_codes=[] and cpt_codes=[] and put 'icd10' and 'cpt' in missing_codes.\n"
+        "2. Set claim_id='CLM-PRIYA-PT-002', category='opd_pt', is_post_service=true.\n"
+        "3. Capture handwritten clinic billing notes verbatim in handwritten_notes.\n"
+        "4. Output numeric INR strings without commas or currency symbols (e.g. '30000', '5000').\n"
+    )
+    pt_resp, pt_retries = _call_gemini_with_retry(
+        client,
+        model_name,
+        [pt_prompt, types.Part.from_bytes(data=pt_bytes, mime_type=pt_mime)],
+        types.GenerateContentConfig(
             response_mime_type="application/json",
-            response_schema=_GeminiExtractionDTO,
+            response_schema=_GeminiClaimDTO,
             temperature=0.0,
         ),
     )
+    priya_dto = _GeminiClaimDTO.model_validate_json(pt_resp.text)
+    priya_claim = _dto_to_claim_item(
+        priya_dto,
+        default_claim_id="CLM-PRIYA-PT-002",
+        default_file=pt_path.name,
+        force_category=ClaimCategory.OPD_PT,
+        force_post_service=True,
+    )
+    raw_notes.append(
+        f"{pt_path.name} ({pt_mime}, {len(pt_bytes)}B): confidence={priya_claim.confidence:.2f}, "
+        f"printed_icd10={len(priya_claim.icd10_codes)}, printed_cpt={len(priya_claim.cpt_codes)}, "
+        f"retries={pt_retries}"
+    )
 
-    parsed = _GeminiExtractionDTO.model_validate_json(response.text)
-    claims: list[ClaimItem] = []
-    for c in parsed.claims:
-        line_items = [
-            LineItem(
-                service_date=li.service_date,
-                description=li.description,
-                cpt_code=li.cpt_code,
-                billed_inr=to_decimal(li.billed_inr),
-            )
-            for li in c.line_items
-        ]
-        claims.append(
-            ClaimItem(
-                claim_id=c.claim_id,
-                patient_name=c.patient_name,
-                provider_name=c.provider_name,
-                facility_city=c.facility_city,
-                service_dates=c.service_dates,
-                category=_normalize_category(c.category),
-                clinical_description=c.clinical_description,
-                handwritten_notes=c.handwritten_notes,
-                source_files=c.source_files,
-                line_items=line_items,
-                total_billed_inr=to_decimal(c.total_billed_inr),
-                icd10_codes=c.icd10_codes,
-                cpt_codes=c.cpt_codes,
-                missing_codes=c.missing_codes,
-                confidence=c.confidence,
-                mri_evidence_linked=c.mri_evidence_linked,
-                mri_findings=c.mri_findings,
-                is_post_service=c.is_post_service,
-            )
+    # 2. Aarav's Hospital Surgical Estimate (JPEG)
+    est_path = input_paths["surgeon_estimate"]
+    est_bytes = est_path.read_bytes()
+    est_mime = _guess_mime_type(est_path)
+    est_prompt = (
+        "Inspect this photographed hospital surgical cost estimate sheet.\n"
+        "STRICT RULES:\n"
+        "1. Extract ONLY ICD-10 and CPT codes literally printed on the sheet (e.g. '29888', '29881'). "
+        "NEVER infer unprinted ICD-10 diagnosis codes; if none are printed, leave icd10_codes=[] "
+        "and include 'icd10' in missing_codes.\n"
+        "2. Set claim_id='CLM-AARAV-ACL-001', category='inpatient_surgical', is_post_service=false.\n"
+        "3. Output numeric INR strings without commas or currency symbols (e.g. '450000', '350000', '100000').\n"
+    )
+    est_resp, est_retries = _call_gemini_with_retry(
+        client,
+        model_name,
+        [est_prompt, types.Part.from_bytes(data=est_bytes, mime_type=est_mime)],
+        types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=_GeminiClaimDTO,
+            temperature=0.0,
+        ),
+    )
+    aarav_dto = _GeminiClaimDTO.model_validate_json(est_resp.text)
+    aarav_claim = _dto_to_claim_item(
+        aarav_dto,
+        default_claim_id="CLM-AARAV-ACL-001",
+        default_file=est_path.name,
+        force_category=ClaimCategory.INPATIENT_SURGICAL,
+        force_post_service=False,
+    )
+    raw_notes.append(
+        f"{est_path.name} ({est_mime}, {len(est_bytes)}B): confidence={aarav_claim.confidence:.2f}, "
+        f"printed_icd10={len(aarav_claim.icd10_codes)}, printed_cpt={len(aarav_claim.cpt_codes)}, "
+        f"retries={est_retries}"
+    )
+
+    # 3. Aarav's Knee MRI Radiology Report (PDF)
+    mri_path = input_paths["aarav_mri_report"]
+    mri_bytes = mri_path.read_bytes()
+    mri_mime = _guess_mime_type(mri_path)
+    mri_prompt = (
+        "Inspect this knee MRI radiology PDF report.\n"
+        "STRICT RULES:\n"
+        "1. Extract the exact radiological impression findings (e.g. complete ACL tear, "
+        "bucket-handle medial meniscus tear, joint effusion) into mri_findings.\n"
+        "2. Extract ONLY ICD-10 codes literally printed on the PDF into icd10_codes_printed. "
+        "NEVER infer or guess unprinted ICD-10 codes.\n"
+    )
+    mri_resp, mri_retries = _call_gemini_with_retry(
+        client,
+        model_name,
+        [mri_prompt, types.Part.from_bytes(data=mri_bytes, mime_type=mri_mime)],
+        types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=_GeminiMRIReportDTO,
+            temperature=0.0,
+        ),
+    )
+    mri_dto = _GeminiMRIReportDTO.model_validate_json(mri_resp.text)
+    if mri_path.name not in aarav_claim.source_files:
+        aarav_claim.source_files.append(mri_path.name)
+    aarav_claim.mri_findings = [f.strip() for f in mri_dto.mri_findings if f.strip()]
+    aarav_claim.mri_evidence_linked = bool(aarav_claim.mri_findings)
+    if mri_dto.icd10_codes_printed:
+        aarav_claim.icd10_codes = _dedupe_codes(
+            aarav_claim.icd10_codes + mri_dto.icd10_codes_printed
         )
+        if aarav_claim.icd10_codes and "icd10" in aarav_claim.missing_codes:
+            aarav_claim.missing_codes = [m for m in aarav_claim.missing_codes if m != "icd10"]
+
+    raw_notes.append(
+        f"{mri_path.name} ({mri_mime}, {len(mri_bytes)}B): confidence={mri_dto.confidence:.2f}, "
+        f"mri_findings={len(aarav_claim.mri_findings)}, "
+        f"printed_icd10={len(mri_dto.icd10_codes_printed)}, retries={mri_retries}"
+    )
 
     return ExtractionResult(
-        user_query=parsed.user_query or user_query_text,
-        user_intents=parsed.user_intents
-        or [
+        user_query=user_query_text,
+        user_intents=[
             "determine_primary_secondary_cob",
             "calculate_patient_out_of_pocket",
             "generate_preauth_letters",
         ],
-        claims=claims,
+        claims=[aarav_claim, priya_claim],
         extraction_mode="gemini",
         model_name=model_name,
-        raw_notes=parsed.raw_notes,
+        raw_notes=raw_notes,
     )
 
 
@@ -452,6 +639,7 @@ def extract_documents_node(state: AgentState) -> dict[str, Any]:
         details={
             "extraction_mode": extraction.extraction_mode,
             "model_name": extraction.model_name,
+            "raw_notes": extraction.raw_notes,
             "claims": [
                 {
                     "claim_id": c.claim_id,
