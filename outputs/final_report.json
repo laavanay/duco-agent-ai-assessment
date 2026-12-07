@@ -9,28 +9,29 @@
     {
       "claim_id": "CLM-AARAV-ACL-001",
       "patient_name": "Aarav Sen",
-      "provider_name": "Apollo Spectra Orthopedics, Mumbai",
+      "provider_name": "Dr. Vikram Deshmukh, MS (Ortho)",
       "facility_city": "Mumbai",
       "service_dates": [
-        "04 Dec 2026"
+        "2026-12-04"
       ],
       "category": "inpatient_surgical",
-      "clinical_description": "Right knee arthroscopic ACL reconstruction and medial meniscectomy following acute sports twisting injury; supported by 3.0T MRI.",
+      "clinical_description": "3T MRI Right Knee (02 Dec 2026) - ACL & Medial Meniscus Surgery",
       "handwritten_notes": null,
       "source_files": [
+        "photographed_hospital_surgical_cost_estimate_sheet.jpg",
         "surgeon_estimate.jpg",
         "aarav_mri_report.pdf"
       ],
       "line_items": [
         {
-          "service_date": "04 Dec 2026",
-          "description": "Arthroscopically aided ACL reconstruction",
+          "service_date": null,
+          "description": "Arthroscopically aided ACL reconstruction (Includes interference screws & graft fixation)",
           "cpt_code": "29888",
           "billed_inr": "350000.00"
         },
         {
-          "service_date": "04 Dec 2026",
-          "description": "Arthroscopy, knee, surgical; with meniscectomy",
+          "service_date": null,
+          "description": "Arthroscopy, knee, surgical; with meniscectomy (Medial compartment bucket-handle resection)",
           "cpt_code": "29881",
           "billed_inr": "100000.00"
         }
@@ -54,20 +55,20 @@
         "Medical necessity verified: CPT 29888 <- ICD-10 S83.511A, CPT 29881 <- ICD-10 S83.241A."
       ],
       "missing_codes": [],
-      "confidence": 0.92,
+      "confidence": 0.98,
       "medical_necessity_verified": true,
       "mri_evidence_linked": true,
       "mri_findings": [
-        "Complete tear of the anterior cruciate ligament (ACL) of the right knee",
-        "Bucket-handle medial meniscus tear with displaced meniscal flap",
-        "Moderate knee joint effusion and lateral pivot-shift bone contusion"
+        "Complete tear of the anterior cruciate ligament (ACL) of the right knee with mild anterior tibial translation.",
+        "Bucket-handle medial meniscus tear with displaced meniscal flap into the intercondylar notch.",
+        "Moderate knee joint effusion and lateral compartment pivot-shift bone contusion."
       ],
       "is_post_service": false
     },
     {
       "claim_id": "CLM-PRIYA-PT-002",
       "patient_name": "Priya Sen",
-      "provider_name": "SpineCare Physiotherapy Clinic, Bandra West, Mumbai",
+      "provider_name": "Dr. Rohan Joshi, BPT, MPT",
       "facility_city": "Mumbai",
       "service_dates": [
         "09 Nov 2026",
@@ -78,9 +79,10 @@
         "26 Nov 2026"
       ],
       "category": "opd_pt",
-      "clinical_description": "Outpatient physiotherapy for chronic lower back pain (lumbar stiffness): initial PT evaluation and 5 therapeutic exercise sessions.",
+      "clinical_description": "Chronic Lower Back Pain (Lumbar Stiffness)",
       "handwritten_notes": "Patient reports chronic lower back stiffness; PT evaluation + 5x therapeutic exercises done. Pending insurance submission.",
       "source_files": [
+        "SC-2026-1142",
         "priya_pt_invoice.png"
       ],
       "line_items": [
@@ -142,7 +144,7 @@
         "Medical necessity verified: CPT 97161 <- ICD-10 M54.50, CPT 97110 <- ICD-10 M54.50."
       ],
       "missing_codes": [],
-      "confidence": 0.79,
+      "confidence": 0.98,
       "medical_necessity_verified": true,
       "mri_evidence_linked": false,
       "mri_findings": [],
