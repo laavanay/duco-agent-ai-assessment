@@ -1,0 +1,31 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	extract_documents(extract_documents)
+	coding_validator(coding_validator)
+	clinical_code_enrichment(clinical_code_enrichment)
+	cob_strategist(cob_strategist)
+	financial_critic(financial_critic)
+	generate_outputs(generate_outputs)
+	compliance_reviewer(compliance_reviewer)
+	finalize_artifacts(finalize_artifacts)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> extract_documents;
+	clinical_code_enrichment --> coding_validator;
+	cob_strategist --> financial_critic;
+	coding_validator -.-> clinical_code_enrichment;
+	coding_validator -.-> cob_strategist;
+	compliance_reviewer -.-> finalize_artifacts;
+	compliance_reviewer -.-> generate_outputs;
+	extract_documents --> coding_validator;
+	financial_critic -.-> cob_strategist;
+	financial_critic -.-> generate_outputs;
+	generate_outputs --> compliance_reviewer;
+	finalize_artifacts --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
