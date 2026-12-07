@@ -1,0 +1,14 @@
+Hello Aarav and Priya! Here is your DuCO-Agent Dual Coverage Briefing.
+
+Because each of you is the primary policyholder on a different plan, your policies flip order depending on who receives care.
+
+For Aarav's ₹4,50,000 knee surgery: Plan B (Insurer2) pays Primary at ₹3,40,000, and Plan A (Insurer1) pays Secondary at ₹93,500 after crediting the deductible—leaving just ₹16,500 out-of-pocket.
+
+For Priya's ₹30,000 physiotherapy bills: Plan A (Insurer1) pays Primary at ₹4,250 up to its 25,000-rupee cap, and Plan B (Insurer2) pays Secondary at ₹16,600, leaving ₹9,150 out-of-pocket.
+
+Across ₹4,80,000 total bills, Insurer2 pays ₹3,56,600 and Insurer1 pays ₹97,750. Your combined out-of-pocket cost is only ₹25,650—saving you ₹1,10,100, an 81.10% reduction.
+
+Your 3-step action plan:
+Step 1: Send the Primary Pre-Auth to Insurer2 and concurrent Secondary COB letter to Insurer1 72 hours before surgery with the MRI report and estimate.
+Step 2: Request Multiple Procedure Payment Reduction review at Apollo Spectra on CPT 29881.
+Step 3: File Priya's PT invoice first with Insurer1, then forward the settlement EOB to Insurer2.

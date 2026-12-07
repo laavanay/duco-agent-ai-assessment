@@ -1,0 +1,365 @@
+[
+  {
+    "step": 1,
+    "timestamp": "2026-12-07T11:03:57.760081+00:00",
+    "node": "extract_documents",
+    "event_type": "node_enter",
+    "status": "ok",
+    "summary": "Extracted 2 claim(s) via mock parser from 4 multimodal inputs.",
+    "details": {
+      "extraction_mode": "mock",
+      "model_name": null,
+      "claims": [
+        {
+          "claim_id": "CLM-AARAV-ACL-001",
+          "patient_name": "Aarav Sen",
+          "total_billed_inr": "450000.00",
+          "printed_icd10": [],
+          "printed_cpt": [
+            "29888",
+            "29881"
+          ],
+          "missing_codes": [
+            "icd10"
+          ],
+          "confidence": 0.92
+        },
+        {
+          "claim_id": "CLM-PRIYA-PT-002",
+          "patient_name": "Priya Sen",
+          "total_billed_inr": "30000.00",
+          "printed_icd10": [],
+          "printed_cpt": [],
+          "missing_codes": [
+            "icd10",
+            "cpt"
+          ],
+          "confidence": 0.79
+        }
+      ]
+    }
+  },
+  {
+    "step": 2,
+    "timestamp": "2026-12-07T11:03:57.763032+00:00",
+    "node": "coding_validator",
+    "event_type": "reflection",
+    "status": "fail",
+    "summary": "Coding validation detected 3 coding gap(s) on check #1; routing to clinical_code_enrichment.",
+    "details": {
+      "iteration": 0,
+      "passed": false,
+      "issues": [
+        "CLM-AARAV-ACL-001 (Aarav Sen): missing ICD-10 diagnosis codes",
+        "CLM-PRIYA-PT-002 (Priya Sen): missing ICD-10 diagnosis codes",
+        "CLM-PRIYA-PT-002 (Priya Sen): missing CPT procedure codes"
+      ]
+    }
+  },
+  {
+    "step": 3,
+    "timestamp": "2026-12-07T11:03:57.764008+00:00",
+    "node": "clinical_code_enrichment",
+    "event_type": "tool_call",
+    "status": "ok",
+    "summary": "lookup_clinical_codes for CLM-AARAV-ACL-001 returned 2 ICD-10 and 2 CPT candidates.",
+    "details": {
+      "tool": "lookup_clinical_codes",
+      "claim_id": "CLM-AARAV-ACL-001",
+      "icd10_candidates": [
+        "S83.241A",
+        "S83.511A"
+      ],
+      "cpt_candidates": [
+        "29881",
+        "29888"
+      ]
+    }
+  },
+  {
+    "step": 4,
+    "timestamp": "2026-12-07T11:03:57.764073+00:00",
+    "node": "clinical_code_enrichment",
+    "event_type": "tool_call",
+    "status": "ok",
+    "summary": "verify_medical_necessity for CLM-AARAV-ACL-001: verified=True.",
+    "details": {
+      "tool": "verify_medical_necessity",
+      "claim_id": "CLM-AARAV-ACL-001",
+      "result": {
+        "verified": true,
+        "matched_pairs": [
+          "CPT 29888 <- ICD-10 S83.511A",
+          "CPT 29881 <- ICD-10 S83.241A"
+        ],
+        "missing_pairs": [],
+        "rationale": "All procedure codes align with supporting diagnosis codes."
+      }
+    }
+  },
+  {
+    "step": 5,
+    "timestamp": "2026-12-07T11:03:57.764143+00:00",
+    "node": "clinical_code_enrichment",
+    "event_type": "tool_call",
+    "status": "ok",
+    "summary": "lookup_clinical_codes for CLM-PRIYA-PT-002 returned 1 ICD-10 and 2 CPT candidates.",
+    "details": {
+      "tool": "lookup_clinical_codes",
+      "claim_id": "CLM-PRIYA-PT-002",
+      "icd10_candidates": [
+        "M54.50"
+      ],
+      "cpt_candidates": [
+        "97161",
+        "97110"
+      ]
+    }
+  },
+  {
+    "step": 6,
+    "timestamp": "2026-12-07T11:03:57.764175+00:00",
+    "node": "clinical_code_enrichment",
+    "event_type": "tool_call",
+    "status": "ok",
+    "summary": "verify_medical_necessity for CLM-PRIYA-PT-002: verified=True.",
+    "details": {
+      "tool": "verify_medical_necessity",
+      "claim_id": "CLM-PRIYA-PT-002",
+      "result": {
+        "verified": true,
+        "matched_pairs": [
+          "CPT 97161 <- ICD-10 M54.50",
+          "CPT 97110 <- ICD-10 M54.50"
+        ],
+        "missing_pairs": [],
+        "rationale": "All procedure codes align with supporting diagnosis codes."
+      }
+    }
+  },
+  {
+    "step": 7,
+    "timestamp": "2026-12-07T11:03:57.764195+00:00",
+    "node": "clinical_code_enrichment",
+    "event_type": "retry",
+    "status": "ok",
+    "summary": "Completed coding enrichment pass #1; routing back to coding_validator.",
+    "details": {
+      "coding_iterations": 1
+    }
+  },
+  {
+    "step": 8,
+    "timestamp": "2026-12-07T11:03:57.764525+00:00",
+    "node": "coding_validator",
+    "event_type": "reflection",
+    "status": "ok",
+    "summary": "Coding validation PASSED on check #2: all 2 claims have complete ICD-10, CPT, and verified medical necessity.",
+    "details": {
+      "iteration": 1,
+      "passed": true,
+      "issues": []
+    }
+  },
+  {
+    "step": 9,
+    "timestamp": "2026-12-07T11:03:57.764998+00:00",
+    "node": "cob_strategist",
+    "event_type": "tool_call",
+    "status": "ok",
+    "summary": "get_member_policies('Aarav Sen') returned 2 policies.",
+    "details": {
+      "tool": "get_member_policies",
+      "member_name": "Aarav Sen",
+      "policies": [
+        {
+          "insurer_id": "INS1",
+          "policy_number": "POL-INS1-AARAV-8841-DEP",
+          "member_role": "dependent"
+        },
+        {
+          "insurer_id": "INS2",
+          "policy_number": "POL-INS2-AARAV-4429",
+          "member_role": "primary"
+        }
+      ]
+    }
+  },
+  {
+    "step": 10,
+    "timestamp": "2026-12-07T11:03:57.765156+00:00",
+    "node": "cob_strategist",
+    "event_type": "tool_call",
+    "status": "ok",
+    "summary": "check_preauth_requirements for CLM-AARAV-ACL-001: INS2 required=True, INS1 required=True.",
+    "details": {
+      "tool": "check_preauth_requirements",
+      "claim_id": "CLM-AARAV-ACL-001",
+      "primary_required": true,
+      "secondary_required": true
+    }
+  },
+  {
+    "step": 11,
+    "timestamp": "2026-12-07T11:03:57.765359+00:00",
+    "node": "cob_strategist",
+    "event_type": "tool_call",
+    "status": "ok",
+    "summary": "calculate_cob_waterfall(CLM-AARAV-ACL-001): Primary INS2=\u20b93,40,000, Secondary INS1=\u20b993,500, OOP=\u20b916,500.",
+    "details": {
+      "tool": "calculate_cob_waterfall",
+      "claim_id": "CLM-AARAV-ACL-001",
+      "primary_paid": "340000.00",
+      "secondary_paid": "93500.00",
+      "final_patient_oop": "16500.00"
+    }
+  },
+  {
+    "step": 12,
+    "timestamp": "2026-12-07T11:03:57.765409+00:00",
+    "node": "cob_strategist",
+    "event_type": "tool_call",
+    "status": "ok",
+    "summary": "get_member_policies('Priya Sen') returned 2 policies.",
+    "details": {
+      "tool": "get_member_policies",
+      "member_name": "Priya Sen",
+      "policies": [
+        {
+          "insurer_id": "INS1",
+          "policy_number": "POL-INS1-PRIYA-8841",
+          "member_role": "primary"
+        },
+        {
+          "insurer_id": "INS2",
+          "policy_number": "POL-INS2-PRIYA-4429-DEP",
+          "member_role": "dependent"
+        }
+      ]
+    }
+  },
+  {
+    "step": 13,
+    "timestamp": "2026-12-07T11:03:57.765451+00:00",
+    "node": "cob_strategist",
+    "event_type": "tool_call",
+    "status": "ok",
+    "summary": "check_preauth_requirements for CLM-PRIYA-PT-002: INS1 required=False, INS2 required=False.",
+    "details": {
+      "tool": "check_preauth_requirements",
+      "claim_id": "CLM-PRIYA-PT-002",
+      "primary_required": false,
+      "secondary_required": false
+    }
+  },
+  {
+    "step": 14,
+    "timestamp": "2026-12-07T11:03:57.765615+00:00",
+    "node": "cob_strategist",
+    "event_type": "tool_call",
+    "status": "ok",
+    "summary": "calculate_cob_waterfall(CLM-PRIYA-PT-002): Primary INS1=\u20b94,250, Secondary INS2=\u20b916,600, OOP=\u20b99,150.",
+    "details": {
+      "tool": "calculate_cob_waterfall",
+      "claim_id": "CLM-PRIYA-PT-002",
+      "primary_paid": "4250.00",
+      "secondary_paid": "16600.00",
+      "final_patient_oop": "9150.00"
+    }
+  },
+  {
+    "step": 15,
+    "timestamp": "2026-12-07T11:03:57.766122+00:00",
+    "node": "financial_critic",
+    "event_type": "critique",
+    "status": "ok",
+    "summary": "Financial Critic PASSED all 6 compliance & INR invariants on pass #1: Insurer2=\u20b93,56,600, Insurer1=\u20b997,750, OOP=\u20b925,650, Savings=\u20b91,10,100.",
+    "details": {
+      "cob_iterations": 1,
+      "passed": true,
+      "findings": []
+    }
+  },
+  {
+    "step": 16,
+    "timestamp": "2026-12-07T11:03:57.766800+00:00",
+    "node": "generate_outputs",
+    "event_type": "node_enter",
+    "status": "ok",
+    "summary": "Drafted 3 Pre-Auth/COB letters and audio briefing script (pass #1).",
+    "details": {
+      "letter_ids": [
+        "preauth_insurer2_planB_aarav_primary",
+        "preauth_insurer1_planA_aarav_secondary_cob",
+        "cob_claim_packet_priya_pt"
+      ]
+    }
+  },
+  {
+    "step": 17,
+    "timestamp": "2026-12-07T11:03:57.767305+00:00",
+    "node": "compliance_reviewer",
+    "event_type": "reflection",
+    "status": "ok",
+    "summary": "Compliance Reviewer PASSED all 3 Pre-Auth/COB letters on pass #1.",
+    "details": {
+      "compliance_iterations": 1,
+      "passed": true,
+      "audits": [
+        {
+          "letter_id": "preauth_insurer2_planB_aarav_primary",
+          "passed": true,
+          "checks_passed": [
+            "primary_and_secondary_policy_numbers",
+            "all_icd10_and_cpt_codes_present",
+            "exact_deterministic_inr_amounts",
+            "mri_clinical_evidence_cited",
+            "mandatory_letter_structure"
+          ],
+          "missing_elements": []
+        },
+        {
+          "letter_id": "preauth_insurer1_planA_aarav_secondary_cob",
+          "passed": true,
+          "checks_passed": [
+            "primary_and_secondary_policy_numbers",
+            "all_icd10_and_cpt_codes_present",
+            "exact_deterministic_inr_amounts",
+            "mri_clinical_evidence_cited",
+            "mandatory_letter_structure"
+          ],
+          "missing_elements": []
+        },
+        {
+          "letter_id": "cob_claim_packet_priya_pt",
+          "passed": true,
+          "checks_passed": [
+            "primary_and_secondary_policy_numbers",
+            "all_icd10_and_cpt_codes_present",
+            "exact_deterministic_inr_amounts",
+            "pt_clinical_notes_and_inferred_code_disclosure",
+            "mandatory_letter_structure"
+          ],
+          "missing_elements": []
+        }
+      ]
+    }
+  },
+  {
+    "step": 18,
+    "timestamp": "2026-12-07T11:04:22.144452+00:00",
+    "node": "finalize_artifacts",
+    "event_type": "output",
+    "status": "ok",
+    "summary": "Finalized 3 Pre-Auth/COB PDFs, Sankey HTML/PNG, savings chart, and audio briefing (edge-tts (en-IN-NeerjaNeural)).",
+    "details": {
+      "sankey_png_engine": "kaleido",
+      "tts_engine": "edge-tts (en-IN-NeerjaNeural)",
+      "pdf_paths": [
+        "outputs/letters/preauth_insurer2_planB_aarav_primary.pdf",
+        "outputs/letters/preauth_insurer1_planA_aarav_secondary_cob.pdf",
+        "outputs/letters/cob_claim_packet_priya_pt.pdf"
+      ]
+    }
+  }
+]

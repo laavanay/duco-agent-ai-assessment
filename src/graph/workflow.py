@@ -12,66 +12,19 @@ from src.agents.cob_agent import (
     financial_critic_node,
     route_after_financial_critic,
 )
+from src.agents.compliance_agent import (
+    compliance_reviewer_node,
+    finalize_artifacts_node,
+    generate_outputs_node,
+    route_after_compliance_reviewer,
+)
 from src.agents.intake_agent import (
     clinical_code_enrichment_node,
     coding_validator_node,
     extract_documents_node,
     route_after_coding_validator,
 )
-from src.agents.trace_utils import append_trace
 from src.schemas.models import AgentState
-
-
-def _placeholder_generate_outputs_node(state: AgentState) -> dict[str, Any]:
-    """Placeholder output generator node (replaced in multi-modal outputs milestone)."""
-    trace = append_trace(
-        state.get("execution_trace"),
-        node="generate_outputs",
-        event_type="node_enter",
-        summary="Output generation placeholder prepared draft metadata.",
-        status="ok",
-    )
-    return {
-        "compliance_iterations": int(state.get("compliance_iterations") or 0) + 1,
-        "execution_trace": trace,
-    }
-
-
-def _placeholder_compliance_reviewer_node(state: AgentState) -> dict[str, Any]:
-    """Placeholder compliance reviewer node (replaced in multi-modal outputs milestone)."""
-    trace = append_trace(
-        state.get("execution_trace"),
-        node="compliance_reviewer",
-        event_type="reflection",
-        summary="Compliance reviewer placeholder verified draft readiness.",
-        status="ok",
-    )
-    return {
-        "compliance_passed": True,
-        "compliance_feedback": [],
-        "execution_trace": trace,
-    }
-
-
-def _placeholder_route_after_compliance(state: AgentState) -> str:
-    passed = bool(state.get("compliance_passed"))
-    iterations = int(state.get("compliance_iterations") or 0)
-    max_iters = int(state.get("max_iterations") or 3)
-    if not passed and iterations < max_iters:
-        return "generate_outputs"
-    return "finalize_artifacts"
-
-
-def _placeholder_finalize_artifacts_node(state: AgentState) -> dict[str, Any]:
-    """Placeholder artifact finalizer node (replaced in multi-modal outputs milestone)."""
-    trace = append_trace(
-        state.get("execution_trace"),
-        node="finalize_artifacts",
-        event_type="output",
-        summary="Artifact finalization placeholder completed.",
-        status="ok",
-    )
-    return {"execution_trace": trace}
 
 
 def build_workflow_graph():
@@ -83,9 +36,9 @@ def build_workflow_graph():
     graph.add_node("clinical_code_enrichment", clinical_code_enrichment_node)
     graph.add_node("cob_strategist", cob_strategist_node)
     graph.add_node("financial_critic", financial_critic_node)
-    graph.add_node("generate_outputs", _placeholder_generate_outputs_node)
-    graph.add_node("compliance_reviewer", _placeholder_compliance_reviewer_node)
-    graph.add_node("finalize_artifacts", _placeholder_finalize_artifacts_node)
+    graph.add_node("generate_outputs", generate_outputs_node)
+    graph.add_node("compliance_reviewer", compliance_reviewer_node)
+    graph.add_node("finalize_artifacts", finalize_artifacts_node)
 
     graph.set_entry_point("extract_documents")
     graph.add_edge("extract_documents", "coding_validator")
@@ -116,7 +69,7 @@ def build_workflow_graph():
     graph.add_edge("generate_outputs", "compliance_reviewer")
     graph.add_conditional_edges(
         "compliance_reviewer",
-        _placeholder_route_after_compliance,
+        route_after_compliance_reviewer,
         {
             "generate_outputs": "generate_outputs",
             "finalize_artifacts": "finalize_artifacts",

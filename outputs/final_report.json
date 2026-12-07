@@ -1,0 +1,592 @@
+{
+  "user_query": "Hi DuCO-Agent, I need to get my knee operated on soon, and Priya has some physical therapy bills lying around. We have Insurer1 (Plan A) and Insurer2 (Plan B). Can you help us figure out which plan pays first for my surgery and her bills? How much will we actually have to pay out of our own pocket? Also, we need the pre-auth letters generated for both insurers so we don't end up with a claim rejection. Please help!",
+  "user_intents": [
+    "determine_primary_secondary_cob",
+    "calculate_patient_out_of_pocket",
+    "generate_preauth_letters"
+  ],
+  "claims": [
+    {
+      "claim_id": "CLM-AARAV-ACL-001",
+      "patient_name": "Aarav Sen",
+      "provider_name": "Apollo Spectra Orthopedics, Mumbai",
+      "facility_city": "Mumbai",
+      "service_dates": [
+        "04 Dec 2026"
+      ],
+      "category": "inpatient_surgical",
+      "clinical_description": "Right knee arthroscopic ACL reconstruction and medial meniscectomy following acute sports twisting injury; supported by 3.0T MRI.",
+      "handwritten_notes": null,
+      "source_files": [
+        "surgeon_estimate.jpg",
+        "aarav_mri_report.pdf"
+      ],
+      "line_items": [
+        {
+          "service_date": "04 Dec 2026",
+          "description": "Arthroscopically aided ACL reconstruction",
+          "cpt_code": "29888",
+          "billed_inr": "350000.00"
+        },
+        {
+          "service_date": "04 Dec 2026",
+          "description": "Arthroscopy, knee, surgical; with meniscectomy",
+          "cpt_code": "29881",
+          "billed_inr": "100000.00"
+        }
+      ],
+      "total_billed_inr": "450000.00",
+      "icd10_codes": [
+        "S83.241A",
+        "S83.511A"
+      ],
+      "cpt_codes": [
+        "29888",
+        "29881"
+      ],
+      "inferred_icd10_codes": [
+        "S83.241A",
+        "S83.511A"
+      ],
+      "inferred_cpt_codes": [],
+      "code_reasoning": [
+        "Inferred ICD-10 S83.241A, S83.511A from clinical text/MRI evidence.",
+        "Medical necessity verified: CPT 29888 <- ICD-10 S83.511A, CPT 29881 <- ICD-10 S83.241A."
+      ],
+      "missing_codes": [],
+      "confidence": 0.92,
+      "medical_necessity_verified": true,
+      "mri_evidence_linked": true,
+      "mri_findings": [
+        "Complete tear of the anterior cruciate ligament (ACL) of the right knee",
+        "Bucket-handle medial meniscus tear with displaced meniscal flap",
+        "Moderate knee joint effusion and lateral pivot-shift bone contusion"
+      ],
+      "is_post_service": false
+    },
+    {
+      "claim_id": "CLM-PRIYA-PT-002",
+      "patient_name": "Priya Sen",
+      "provider_name": "SpineCare Physiotherapy Clinic, Bandra West, Mumbai",
+      "facility_city": "Mumbai",
+      "service_dates": [
+        "09 Nov 2026",
+        "12 Nov 2026",
+        "16 Nov 2026",
+        "19 Nov 2026",
+        "23 Nov 2026",
+        "26 Nov 2026"
+      ],
+      "category": "opd_pt",
+      "clinical_description": "Outpatient physiotherapy for chronic lower back pain (lumbar stiffness): initial PT evaluation and 5 therapeutic exercise sessions.",
+      "handwritten_notes": "Patient reports chronic lower back stiffness; PT evaluation + 5x therapeutic exercises done. Pending insurance submission.",
+      "source_files": [
+        "priya_pt_invoice.png"
+      ],
+      "line_items": [
+        {
+          "service_date": "09 Nov 2026",
+          "description": "Initial Physiotherapy Evaluation & Posture Assessment",
+          "cpt_code": null,
+          "billed_inr": "5000.00"
+        },
+        {
+          "service_date": "12 Nov 2026",
+          "description": "Therapeutic Exercise Session #1 (Core & Lumbar Stabilization)",
+          "cpt_code": null,
+          "billed_inr": "5000.00"
+        },
+        {
+          "service_date": "16 Nov 2026",
+          "description": "Therapeutic Exercise Session #2 (Lumbar Mobility & Stretching)",
+          "cpt_code": null,
+          "billed_inr": "5000.00"
+        },
+        {
+          "service_date": "19 Nov 2026",
+          "description": "Therapeutic Exercise Session #3 (McKenzie Extension Protocol)",
+          "cpt_code": null,
+          "billed_inr": "5000.00"
+        },
+        {
+          "service_date": "23 Nov 2026",
+          "description": "Therapeutic Exercise Session #4 (Strength & Ergonomic Training)",
+          "cpt_code": null,
+          "billed_inr": "5000.00"
+        },
+        {
+          "service_date": "26 Nov 2026",
+          "description": "Therapeutic Exercise Session #5 (Functional Rehab & Home Program)",
+          "cpt_code": null,
+          "billed_inr": "5000.00"
+        }
+      ],
+      "total_billed_inr": "30000.00",
+      "icd10_codes": [
+        "M54.50"
+      ],
+      "cpt_codes": [
+        "97161",
+        "97110"
+      ],
+      "inferred_icd10_codes": [
+        "M54.50"
+      ],
+      "inferred_cpt_codes": [
+        "97161",
+        "97110"
+      ],
+      "code_reasoning": [
+        "Inferred ICD-10 M54.50 from clinical text/MRI evidence.",
+        "Inferred CPT 97161, 97110 from service descriptions & handwritten notes.",
+        "Medical necessity verified: CPT 97161 <- ICD-10 M54.50, CPT 97110 <- ICD-10 M54.50."
+      ],
+      "missing_codes": [],
+      "confidence": 0.79,
+      "medical_necessity_verified": true,
+      "mri_evidence_linked": false,
+      "mri_findings": [],
+      "is_post_service": true
+    }
+  ],
+  "policies_by_member": {
+    "Aarav Sen": [
+      {
+        "insurer_id": "INS1",
+        "insurer_name": "Insurer1 (StarCorp Health Shield)",
+        "plan_name": "Plan A \u2014 StarCorp Health Shield",
+        "policy_number": "POL-INS1-AARAV-8841-DEP",
+        "member_name": "Aarav Sen",
+        "member_role": "dependent",
+        "primary_policyholder": "Priya Sen",
+        "sum_insured_inr": "600000.00",
+        "annual_deductible_inr": "20000.00",
+        "coinsurance_pct": "0.15",
+        "annual_oop_max_inr": "100000.00",
+        "pt_opd_sublimit_inr": "25000.00",
+        "preauth_threshold_inr": "50000.00",
+        "cob_rule": "traditional_deductible_rollover",
+        "claims_email": "preauth.starcorp@insurer1-health.example.in",
+        "claims_address": "Pre-Authorization & COB Claims Desk, StarCorp Health Shield (Insurer1), 14th Floor, Peninsula Business Park, Lower Parel, Mumbai - 400013"
+      },
+      {
+        "insurer_id": "INS2",
+        "insurer_name": "Insurer2 (MedSecure Corporate Plus)",
+        "plan_name": "Plan B \u2014 MedSecure Corporate Plus",
+        "policy_number": "POL-INS2-AARAV-4429",
+        "member_name": "Aarav Sen",
+        "member_role": "primary",
+        "primary_policyholder": "Aarav Sen",
+        "sum_insured_inr": "500000.00",
+        "annual_deductible_inr": "25000.00",
+        "coinsurance_pct": "0.20",
+        "annual_oop_max_inr": "120000.00",
+        "pt_opd_sublimit_inr": "30000.00",
+        "preauth_threshold_inr": "50000.00",
+        "cob_rule": "traditional_deductible_rollover",
+        "claims_email": "claims.medsecure@insurer2-health.example.in",
+        "claims_address": "Cashless Pre-Auth & Medical Audit Division, MedSecure Corporate Plus (Insurer2), Level 9, Maker Maxity, Bandra-Kurla Complex, Mumbai - 400051"
+      }
+    ],
+    "Priya Sen": [
+      {
+        "insurer_id": "INS1",
+        "insurer_name": "Insurer1 (StarCorp Health Shield)",
+        "plan_name": "Plan A \u2014 StarCorp Health Shield",
+        "policy_number": "POL-INS1-PRIYA-8841",
+        "member_name": "Priya Sen",
+        "member_role": "primary",
+        "primary_policyholder": "Priya Sen",
+        "sum_insured_inr": "600000.00",
+        "annual_deductible_inr": "20000.00",
+        "coinsurance_pct": "0.15",
+        "annual_oop_max_inr": "100000.00",
+        "pt_opd_sublimit_inr": "25000.00",
+        "preauth_threshold_inr": "50000.00",
+        "cob_rule": "traditional_deductible_rollover",
+        "claims_email": "preauth.starcorp@insurer1-health.example.in",
+        "claims_address": "Pre-Authorization & COB Claims Desk, StarCorp Health Shield (Insurer1), 14th Floor, Peninsula Business Park, Lower Parel, Mumbai - 400013"
+      },
+      {
+        "insurer_id": "INS2",
+        "insurer_name": "Insurer2 (MedSecure Corporate Plus)",
+        "plan_name": "Plan B \u2014 MedSecure Corporate Plus",
+        "policy_number": "POL-INS2-PRIYA-4429-DEP",
+        "member_name": "Priya Sen",
+        "member_role": "dependent",
+        "primary_policyholder": "Aarav Sen",
+        "sum_insured_inr": "500000.00",
+        "annual_deductible_inr": "25000.00",
+        "coinsurance_pct": "0.20",
+        "annual_oop_max_inr": "120000.00",
+        "pt_opd_sublimit_inr": "30000.00",
+        "preauth_threshold_inr": "50000.00",
+        "cob_rule": "traditional_deductible_rollover",
+        "claims_email": "claims.medsecure@insurer2-health.example.in",
+        "claims_address": "Cashless Pre-Auth & Medical Audit Division, MedSecure Corporate Plus (Insurer2), Level 9, Maker Maxity, Bandra-Kurla Complex, Mumbai - 400051"
+      }
+    ]
+  },
+  "cob_results": [
+    {
+      "claim_id": "CLM-AARAV-ACL-001",
+      "patient_name": "Aarav Sen",
+      "category": "inpatient_surgical",
+      "total_billed_inr": "450000.00",
+      "primary_insurer_id": "INS2",
+      "primary_insurer_name": "Insurer2 (MedSecure Corporate Plus)",
+      "primary_plan_name": "Plan B \u2014 MedSecure Corporate Plus",
+      "primary_policy_number": "POL-INS2-AARAV-4429",
+      "secondary_insurer_id": "INS1",
+      "secondary_insurer_name": "Insurer1 (StarCorp Health Shield)",
+      "secondary_plan_name": "Plan A \u2014 StarCorp Health Shield",
+      "secondary_policy_number": "POL-INS1-AARAV-8841-DEP",
+      "order_rationale": "Member/Subscriber Rule: Aarav Sen is the Primary Policyholder on Plan B \u2014 MedSecure Corporate Plus (POL-INS2-AARAV-4429) and a Dependent on Plan A \u2014 StarCorp Health Shield (POL-INS1-AARAV-8841-DEP); therefore INS2 pays Primary and INS1 pays Secondary.",
+      "primary_allowed_inr": "450000.00",
+      "primary_sublimit_excess_inr": "0.00",
+      "primary_deductible_applied_inr": "25000.00",
+      "primary_coinsurance_inr": "85000.00",
+      "primary_paid_inr": "340000.00",
+      "remaining_balance_inr": "110000.00",
+      "secondary_eligible_inr": "110000.00",
+      "secondary_deductible_credit_inr": "20000.00",
+      "secondary_deductible_applied_inr": "0.00",
+      "secondary_coinsurance_inr": "16500.00",
+      "secondary_paid_inr": "93500.00",
+      "final_patient_oop_inr": "16500.00",
+      "single_coverage_oop_inr": "110000.00",
+      "cob_savings_inr": "93500.00",
+      "cob_savings_pct": "85.00",
+      "primary_preauth_required": true,
+      "secondary_preauth_required": true,
+      "preauth_requirements": [
+        {
+          "insurer_id": "INS2",
+          "insurer_name": "Insurer2 (MedSecure Corporate Plus)",
+          "plan_name": "Plan B \u2014 MedSecure Corporate Plus",
+          "required": true,
+          "reason": "Mandatory pre-authorization triggered for Insurer2 (MedSecure Corporate Plus): estimated cost \u20b94,50,000 meets/exceeds \u20b950,000 inpatient surgical threshold.",
+          "required_documents": [
+            "Signed Orthopedic Surgeon Cost Estimate with CPT codes",
+            "3.0T MRI Knee Radiology Report confirming ligament/meniscus tear",
+            "Completed Coordination of Benefits (COB) Primary/Secondary Declaration",
+            "Primary & Secondary Policy ID Cards + Patient Photo KYC"
+          ],
+          "turnaround_sla_hours": 48,
+          "denial_risk_flags": [
+            "HIGH DENIAL RISK if admitted without prior written pre-auth from BOTH Primary and Secondary insurers.",
+            "MPPR / Bundling Audit Note: CPT 29888 + CPT 29881 billed together; attach separate operative justification to prevent unbundling denials and confirm 50% secondary procedure fee adjustment."
+          ]
+        },
+        {
+          "insurer_id": "INS1",
+          "insurer_name": "Insurer1 (StarCorp Health Shield)",
+          "plan_name": "Plan A \u2014 StarCorp Health Shield",
+          "required": true,
+          "reason": "Mandatory pre-authorization triggered for Insurer1 (StarCorp Health Shield): estimated cost \u20b94,50,000 meets/exceeds \u20b950,000 inpatient surgical threshold.",
+          "required_documents": [
+            "Signed Orthopedic Surgeon Cost Estimate with CPT codes",
+            "3.0T MRI Knee Radiology Report confirming ligament/meniscus tear",
+            "Completed Coordination of Benefits (COB) Primary/Secondary Declaration",
+            "Primary & Secondary Policy ID Cards + Patient Photo KYC"
+          ],
+          "turnaround_sla_hours": 72,
+          "denial_risk_flags": [
+            "HIGH DENIAL RISK if admitted without prior written pre-auth from BOTH Primary and Secondary insurers.",
+            "MPPR / Bundling Audit Note: CPT 29888 + CPT 29881 billed together; attach separate operative justification to prevent unbundling denials and confirm 50% secondary procedure fee adjustment."
+          ]
+        }
+      ],
+      "mppr_advisory_applicable": true,
+      "mppr_estimated_reduction_inr": "50000.00",
+      "optimization_notes": [
+        "MPPR Awareness (CPT 29888 + 29881): Multiple Procedure Payment Reduction may discount the secondary arthroscopic procedure (CPT 29881) by up to 50% (\u20b950,000 potential hospital package negotiation savings).",
+        "Mandatory Dual Pre-Authorization: File Primary Pre-Auth with INS2 and concurrent COB Pre-Auth intimation with INS1 at least 72h pre-admission."
+      ],
+      "steps": [
+        {
+          "stage": "Primary Allowed Amount",
+          "description": "Plan B \u2014 MedSecure Corporate Plus: billed \u20b94,50,000",
+          "amount_inr": "450000.00",
+          "formula_note": "Total_Billed"
+        },
+        {
+          "stage": "Primary Deductible",
+          "description": "INS2 annual deductible applied",
+          "amount_inr": "25000.00",
+          "formula_note": "min(\u20b94,50,000, \u20b925,000)"
+        },
+        {
+          "stage": "Primary Coinsurance",
+          "description": "20% member cost-share on \u20b94,25,000",
+          "amount_inr": "85000.00",
+          "formula_note": "\u20b94,25,000 * 0.20"
+        },
+        {
+          "stage": "Primary Insurer Payout",
+          "description": "Paid by Insurer2 (MedSecure Corporate Plus)",
+          "amount_inr": "340000.00",
+          "formula_note": "min(Rem_SI \u20b95,00,000, \u20b94,25,000 - \u20b985,000)"
+        },
+        {
+          "stage": "Remaining Balance After Primary",
+          "description": "Single-coverage OOP / residual transferred to Secondary COB",
+          "amount_inr": "110000.00",
+          "formula_note": "\u20b94,50,000 - \u20b93,40,000"
+        },
+        {
+          "stage": "Secondary Eligible & Deductible Credit",
+          "description": "INS1 credits \u20b920,000 deductible already satisfied on Primary; remaining secondary deductible applied: \u20b90",
+          "amount_inr": "0.00",
+          "formula_note": "max(0, \u20b920,000 - credit \u20b920,000)"
+        },
+        {
+          "stage": "Secondary Coinsurance",
+          "description": "15% secondary share on \u20b91,10,000",
+          "amount_inr": "16500.00",
+          "formula_note": "\u20b91,10,000 * 0.15"
+        },
+        {
+          "stage": "Secondary Insurer Payout",
+          "description": "Paid by Insurer1 (StarCorp Health Shield)",
+          "amount_inr": "93500.00",
+          "formula_note": "min(Remaining \u20b91,10,000, Eligible - Ded - Coins)"
+        },
+        {
+          "stage": "Final Patient Out-of-Pocket",
+          "description": "Net responsibility for Aarav Sen",
+          "amount_inr": "16500.00",
+          "formula_note": "\u20b94,50,000 - \u20b93,40,000 - \u20b993,500"
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-PRIYA-PT-002",
+      "patient_name": "Priya Sen",
+      "category": "opd_pt",
+      "total_billed_inr": "30000.00",
+      "primary_insurer_id": "INS1",
+      "primary_insurer_name": "Insurer1 (StarCorp Health Shield)",
+      "primary_plan_name": "Plan A \u2014 StarCorp Health Shield",
+      "primary_policy_number": "POL-INS1-PRIYA-8841",
+      "secondary_insurer_id": "INS2",
+      "secondary_insurer_name": "Insurer2 (MedSecure Corporate Plus)",
+      "secondary_plan_name": "Plan B \u2014 MedSecure Corporate Plus",
+      "secondary_policy_number": "POL-INS2-PRIYA-4429-DEP",
+      "order_rationale": "Member/Subscriber Rule: Priya Sen is the Primary Policyholder on Plan A \u2014 StarCorp Health Shield (POL-INS1-PRIYA-8841) and a Dependent on Plan B \u2014 MedSecure Corporate Plus (POL-INS2-PRIYA-4429-DEP); therefore INS1 pays Primary and INS2 pays Secondary.",
+      "primary_allowed_inr": "25000.00",
+      "primary_sublimit_excess_inr": "5000.00",
+      "primary_deductible_applied_inr": "20000.00",
+      "primary_coinsurance_inr": "750.00",
+      "primary_paid_inr": "4250.00",
+      "remaining_balance_inr": "25750.00",
+      "secondary_eligible_inr": "25750.00",
+      "secondary_deductible_credit_inr": "20000.00",
+      "secondary_deductible_applied_inr": "5000.00",
+      "secondary_coinsurance_inr": "4150.00",
+      "secondary_paid_inr": "16600.00",
+      "final_patient_oop_inr": "9150.00",
+      "single_coverage_oop_inr": "25750.00",
+      "cob_savings_inr": "16600.00",
+      "cob_savings_pct": "64.47",
+      "primary_preauth_required": false,
+      "secondary_preauth_required": false,
+      "preauth_requirements": [
+        {
+          "insurer_id": "INS1",
+          "insurer_name": "Insurer1 (StarCorp Health Shield)",
+          "plan_name": "Plan A \u2014 StarCorp Health Shield",
+          "required": false,
+          "reason": "Post-service OPD reimbursement pathway applies (\u20b930,000 is below \u20b950,000 pre-auth threshold and involves non-surgical OPD CPTs).",
+          "required_documents": [
+            "Itemized Clinic Invoice & Receipt",
+            "Physiotherapist Clinical Notes & Session Attendance Log",
+            "Primary Insurer Explanation of Benefits (EOB) for Secondary COB Claim",
+            "Policy ID Cards + Cancelled Cheque / NEFT Details"
+          ],
+          "turnaround_sla_hours": 72,
+          "denial_risk_flags": [
+            "OPD Physiotherapy Sub-Limit & Uncoded Invoice Check: Supply inferred ICD-10 (M54.50) and CPT codes (97161, 97110) on COB cover sheet."
+          ]
+        },
+        {
+          "insurer_id": "INS2",
+          "insurer_name": "Insurer2 (MedSecure Corporate Plus)",
+          "plan_name": "Plan B \u2014 MedSecure Corporate Plus",
+          "required": false,
+          "reason": "Post-service OPD reimbursement pathway applies (\u20b930,000 is below \u20b950,000 pre-auth threshold and involves non-surgical OPD CPTs).",
+          "required_documents": [
+            "Itemized Clinic Invoice & Receipt",
+            "Physiotherapist Clinical Notes & Session Attendance Log",
+            "Primary Insurer Explanation of Benefits (EOB) for Secondary COB Claim",
+            "Policy ID Cards + Cancelled Cheque / NEFT Details"
+          ],
+          "turnaround_sla_hours": 48,
+          "denial_risk_flags": [
+            "OPD Physiotherapy Sub-Limit & Uncoded Invoice Check: Supply inferred ICD-10 (M54.50) and CPT codes (97161, 97110) on COB cover sheet."
+          ]
+        }
+      ],
+      "mppr_advisory_applicable": false,
+      "mppr_estimated_reduction_inr": "0.00",
+      "optimization_notes": [
+        "OPD Sub-Limit Spillover: \u20b95,000 exceeds Plan A \u2014 StarCorp Health Shield's \u20b925,000 PT cap and rolls into Secondary COB evaluation under Plan B \u2014 MedSecure Corporate Plus."
+      ],
+      "steps": [
+        {
+          "stage": "Primary Allowed Amount",
+          "description": "Plan A \u2014 StarCorp Health Shield: billed \u20b930,000, capped by OPD PT sub-limit \u20b925,000",
+          "amount_inr": "25000.00",
+          "formula_note": "min(Total_Billed, Primary_Sublimit)"
+        },
+        {
+          "stage": "Primary Deductible",
+          "description": "INS1 annual deductible applied",
+          "amount_inr": "20000.00",
+          "formula_note": "min(\u20b925,000, \u20b920,000)"
+        },
+        {
+          "stage": "Primary Coinsurance",
+          "description": "15% member cost-share on \u20b95,000",
+          "amount_inr": "750.00",
+          "formula_note": "\u20b95,000 * 0.15"
+        },
+        {
+          "stage": "Primary Insurer Payout",
+          "description": "Paid by Insurer1 (StarCorp Health Shield)",
+          "amount_inr": "4250.00",
+          "formula_note": "min(Rem_SI \u20b95,06,500, \u20b95,000 - \u20b9750)"
+        },
+        {
+          "stage": "Remaining Balance After Primary",
+          "description": "Single-coverage OOP / residual transferred to Secondary COB",
+          "amount_inr": "25750.00",
+          "formula_note": "\u20b930,000 - \u20b94,250"
+        },
+        {
+          "stage": "Secondary Eligible & Deductible Credit",
+          "description": "INS2 credits \u20b920,000 deductible already satisfied on Primary; remaining secondary deductible applied: \u20b95,000",
+          "amount_inr": "5000.00",
+          "formula_note": "max(0, \u20b925,000 - credit \u20b920,000)"
+        },
+        {
+          "stage": "Secondary Coinsurance",
+          "description": "20% secondary share on \u20b920,750",
+          "amount_inr": "4150.00",
+          "formula_note": "\u20b920,750 * 0.20"
+        },
+        {
+          "stage": "Secondary Insurer Payout",
+          "description": "Paid by Insurer2 (MedSecure Corporate Plus)",
+          "amount_inr": "16600.00",
+          "formula_note": "min(Remaining \u20b925,750, Eligible - Ded - Coins)"
+        },
+        {
+          "stage": "Final Patient Out-of-Pocket",
+          "description": "Net responsibility for Priya Sen",
+          "amount_inr": "9150.00",
+          "formula_note": "\u20b930,000 - \u20b94,250 - \u20b916,600"
+        }
+      ]
+    }
+  ],
+  "family_summary": {
+    "total_billed_inr": "480000.00",
+    "insurer1_total_paid_inr": "97750.00",
+    "insurer2_total_paid_inr": "356600.00",
+    "total_insurance_paid_inr": "454350.00",
+    "total_single_coverage_oop_inr": "135750.00",
+    "total_final_patient_oop_inr": "25650.00",
+    "total_cob_savings_inr": "110100.00",
+    "total_cob_savings_pct": "81.10",
+    "insurer1_remaining_si_inr": "502250.00",
+    "insurer2_remaining_si_inr": "143400.00",
+    "claim_count": 2
+  },
+  "compliance_audits": [
+    {
+      "letter_id": "preauth_insurer2_planB_aarav_primary",
+      "passed": true,
+      "checks_passed": [
+        "primary_and_secondary_policy_numbers",
+        "all_icd10_and_cpt_codes_present",
+        "exact_deterministic_inr_amounts",
+        "mri_clinical_evidence_cited",
+        "mandatory_letter_structure"
+      ],
+      "missing_elements": []
+    },
+    {
+      "letter_id": "preauth_insurer1_planA_aarav_secondary_cob",
+      "passed": true,
+      "checks_passed": [
+        "primary_and_secondary_policy_numbers",
+        "all_icd10_and_cpt_codes_present",
+        "exact_deterministic_inr_amounts",
+        "mri_clinical_evidence_cited",
+        "mandatory_letter_structure"
+      ],
+      "missing_elements": []
+    },
+    {
+      "letter_id": "cob_claim_packet_priya_pt",
+      "passed": true,
+      "checks_passed": [
+        "primary_and_secondary_policy_numbers",
+        "all_icd10_and_cpt_codes_present",
+        "exact_deterministic_inr_amounts",
+        "pt_clinical_notes_and_inferred_code_disclosure",
+        "mandatory_letter_structure"
+      ],
+      "missing_elements": []
+    }
+  ],
+  "loop_summary": {
+    "coding_iterations": 1,
+    "coding_passed": true,
+    "cob_iterations": 1,
+    "cob_passed": true,
+    "compliance_iterations": 1,
+    "compliance_passed": true,
+    "total_trace_events": 18
+  },
+  "mermaid_diagram": "---\nconfig:\n  flowchart:\n    curve: linear\n---\ngraph TD;\n\t__start__([<p>__start__</p>]):::first\n\textract_documents(extract_documents)\n\tcoding_validator(coding_validator)\n\tclinical_code_enrichment(clinical_code_enrichment)\n\tcob_strategist(cob_strategist)\n\tfinancial_critic(financial_critic)\n\tgenerate_outputs(generate_outputs)\n\tcompliance_reviewer(compliance_reviewer)\n\tfinalize_artifacts(finalize_artifacts)\n\t__end__([<p>__end__</p>]):::last\n\t__start__ --> extract_documents;\n\tclinical_code_enrichment --> coding_validator;\n\tcob_strategist --> financial_critic;\n\tcoding_validator -.-> clinical_code_enrichment;\n\tcoding_validator -.-> cob_strategist;\n\tcompliance_reviewer -.-> finalize_artifacts;\n\tcompliance_reviewer -.-> generate_outputs;\n\textract_documents --> coding_validator;\n\tfinancial_critic -.-> cob_strategist;\n\tfinancial_critic -.-> generate_outputs;\n\tgenerate_outputs --> compliance_reviewer;\n\tfinalize_artifacts --> __end__;\n\tclassDef default fill:#f2f0ff,line-height:1.2\n\tclassDef first fill-opacity:0\n\tclassDef last fill:#bfb6fc\n",
+  "output_artifacts": {
+    "letters": [
+      {
+        "letter_id": "preauth_insurer2_planB_aarav_primary",
+        "title": "Primary Surgical Pre-Auth Request \u2014 Insurer2 (Plan B) for Aarav Sen",
+        "pdf_path": "outputs/letters/preauth_insurer2_planB_aarav_primary.pdf",
+        "md_path": "outputs/letters/preauth_insurer2_planB_aarav_primary.md"
+      },
+      {
+        "letter_id": "preauth_insurer1_planA_aarav_secondary_cob",
+        "title": "Secondary COB Pre-Auth Intimation \u2014 Insurer1 (Plan A) for Aarav Sen",
+        "pdf_path": "outputs/letters/preauth_insurer1_planA_aarav_secondary_cob.pdf",
+        "md_path": "outputs/letters/preauth_insurer1_planA_aarav_secondary_cob.md"
+      },
+      {
+        "letter_id": "cob_claim_packet_priya_pt",
+        "title": "Dual Coverage PT Reimbursement & COB Packet \u2014 Priya Sen",
+        "pdf_path": "outputs/letters/cob_claim_packet_priya_pt.pdf",
+        "md_path": "outputs/letters/cob_claim_packet_priya_pt.md"
+      }
+    ],
+    "sankey_html_path": "outputs/cost_flow_sankey.html",
+    "sankey_png_path": "outputs/cost_flow_sankey.png",
+    "sankey_png_engine": "kaleido",
+    "savings_chart_path": "outputs/single_vs_dual_savings.png",
+    "flow_balance_audit": {
+      "node_1_diff": "0.00",
+      "node_2_diff": "0.00",
+      "node_3_diff": "0.00",
+      "node_4_diff": "0.00",
+      "node_5_diff": "0.00"
+    },
+    "audio_script_path": "outputs/audio_briefing_script.txt",
+    "audio_mp3_path": "outputs/audio_briefing.mp3",
+    "tts_engine": "edge-tts (en-IN-NeerjaNeural)",
+    "mermaid_path": "outputs/graph_architecture.mmd",
+    "execution_trace_path": "outputs/execution_trace.json"
+  }
+}
