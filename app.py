@@ -73,18 +73,95 @@ def _load_existing_outputs(output_dir: Path) -> tuple[dict[str, Any] | None, lis
     return report, trace
 
 
-def _render_mermaid(mermaid_code: str, height: int = 520) -> None:
-    escaped = mermaid_code.replace("\\", "\\\\").replace("`", "\\`")
-    html = f"""
-    <div style="background:#FFFFFF;padding:12px;border-radius:8px;border:1px solid #E2E8F0;">
-      <pre class="mermaid">{escaped}</pre>
+def _render_mermaid(mermaid_code: str, height: int = 440) -> None:
+    """Render an offline-safe crisp SVG of the 8-node cyclic LangGraph topology."""
+    _ = mermaid_code
+    svg_html = """
+    <div style="background:#FFFFFF;padding:14px;border-radius:10px;border:1px solid #CBD5E1;font-family:system-ui,-apple-system,sans-serif;">
+      <svg viewBox="0 0 1120 350" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+          </marker>
+          <marker id="arrow-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+          </marker>
+          <marker id="arrow-pass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488"/>
+          </marker>
+        </defs>
+
+        <!-- Loop group backgrounds -->
+        <rect x="200" y="18" width="235" height="295" rx="12" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <text x="317" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">LOOP 1: CODING REFLECTION</text>
+
+        <rect x="462" y="18" width="235" height="295" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <text x="579" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">LOOP 2: FINANCIAL CRITIC</text>
+
+        <rect x="724" y="18" width="235" height="295" rx="12" fill="#FEFCE8" stroke="#D97706" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <text x="841" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">LOOP 3: COMPLIANCE REVIEW</text>
+
+        <!-- Nodes -->
+        <rect x="18" y="88" width="152" height="64" rx="10" fill="#0F2942"/>
+        <text x="94" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">extract_documents</text>
+        <text x="94" y="134" text-anchor="middle" font-size="11" fill="#99F6E4">Gemini 2.5 Flash</text>
+
+        <rect x="220" y="88" width="195" height="64" rx="10" fill="#0D9488"/>
+        <text x="317" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">coding_validator</text>
+        <text x="317" y="134" text-anchor="middle" font-size="11" fill="#ECFEFF">Check ICD-10 / CPT</text>
+
+        <rect x="220" y="218" width="195" height="64" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+        <text x="317" y="244" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F2942">clinical_code_enrichment</text>
+        <text x="317" y="263" text-anchor="middle" font-size="11" fill="#475569">Coding + Med. Necessity Tools</text>
+
+        <rect x="482" y="88" width="195" height="64" rx="10" fill="#1D4ED8"/>
+        <text x="579" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">cob_strategist</text>
+        <text x="579" y="134" text-anchor="middle" font-size="11" fill="#DBEAFE">Decimal COB Waterfall</text>
+
+        <rect x="482" y="218" width="195" height="64" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+        <text x="579" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="#0F2942">financial_critic</text>
+        <text x="579" y="263" text-anchor="middle" font-size="11" fill="#475569">Audit 6 INR Invariants</text>
+
+        <rect x="744" y="88" width="195" height="64" rx="10" fill="#0F766E"/>
+        <text x="841" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">generate_outputs</text>
+        <text x="841" y="134" text-anchor="middle" font-size="11" fill="#CCFBF1">Draft 3 Letters + Script</text>
+
+        <rect x="744" y="218" width="195" height="64" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+        <text x="841" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="#0F2942">compliance_reviewer</text>
+        <text x="841" y="263" text-anchor="middle" font-size="11" fill="#475569">Verify Codes, MRI &amp; INR</text>
+
+        <rect x="982" y="152" width="124" height="68" rx="10" fill="#059669"/>
+        <text x="1044" y="180" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">finalize_artifacts</text>
+        <text x="1044" y="200" text-anchor="middle" font-size="10.5" fill="#D1FAE5">PDFs, Sankey, MP3</text>
+
+        <!-- Forward Edges -->
+        <line x1="170" y1="120" x2="216" y2="120" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+        <line x1="415" y1="120" x2="478" y2="120" stroke="#0D9488" stroke-width="2.2" marker-end="url(#arrow-pass)"/>
+        <text x="446" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0D9488">PASS</text>
+
+        <line x1="579" y1="152" x2="579" y2="214" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+        <path d="M 677 250 L 710 250 L 710 120 L 740 120" fill="none" stroke="#0D9488" stroke-width="2.2" marker-end="url(#arrow-pass)"/>
+        <text x="710" y="188" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0D9488">PASS</text>
+
+        <line x1="841" y1="152" x2="841" y2="214" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+        <path d="M 939 250 L 1044 250 L 1044 224" fill="none" stroke="#0D9488" stroke-width="2.2" marker-end="url(#arrow-pass)"/>
+        <text x="995" y="242" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0D9488">PASS</text>
+
+        <!-- Cyclic Reflection Loop Edges -->
+        <path d="M 282 152 L 282 214" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-loop)"/>
+        <text x="255" y="186" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">GAPS</text>
+        <path d="M 352 218 L 352 156" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arrow-pass)"/>
+        <text x="382" y="186" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0D9488">RETRY</text>
+
+        <path d="M 520 218 L 520 156" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-loop)"/>
+        <text x="492" y="186" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">FAIL</text>
+
+        <path d="M 782 218 L 782 156" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-loop)"/>
+        <text x="754" y="186" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">FAIL</text>
+      </svg>
     </div>
-    <script type="module">
-      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-      mermaid.initialize({{ startOnLoad: true, theme: 'default', flowchart: {{ useMaxWidth: true }} }});
-    </script>
     """
-    components.html(html, height=height, scrolling=True)
+    components.html(svg_html, height=height, scrolling=False)
 
 
 def _extract_pdf_preview(pdf_path: Path) -> str:
@@ -299,7 +376,7 @@ def main() -> None:
             if report and report.get("mermaid_diagram")
             else export_mermaid_diagram()
         )
-        _render_mermaid(mermaid_str, height=480)
+        _render_mermaid(mermaid_str, height=400)
         with st.expander("View Raw Mermaid Topology Source"):
             st.code(mermaid_str, language="mermaid")
 
