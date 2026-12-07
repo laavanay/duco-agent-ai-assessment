@@ -1,14 +1,19 @@
 [
   {
     "step": 1,
-    "timestamp": "2026-12-07T11:08:28.535929+00:00",
+    "timestamp": "2026-12-07T11:37:58.376509+00:00",
     "node": "extract_documents",
     "event_type": "node_enter",
     "status": "ok",
-    "summary": "Extracted 2 claim(s) via mock parser from 4 multimodal inputs.",
+    "summary": "Extracted 2 claim(s) via gemini parser from 4 multimodal inputs.",
     "details": {
-      "extraction_mode": "mock",
-      "model_name": null,
+      "extraction_mode": "gemini",
+      "model_name": "gemini-2.5-flash",
+      "raw_notes": [
+        "priya_pt_invoice.png (image/png, 1653859B): confidence=0.98, printed_icd10=0, printed_cpt=0, retries=0",
+        "surgeon_estimate.jpg (image/jpeg, 345444B): confidence=0.98, printed_icd10=0, printed_cpt=2, retries=0",
+        "aarav_mri_report.pdf (application/pdf, 68646B): confidence=1.00, mri_findings=3, printed_icd10=0, retries=0"
+      ],
       "claims": [
         {
           "claim_id": "CLM-AARAV-ACL-001",
@@ -22,7 +27,7 @@
           "missing_codes": [
             "icd10"
           ],
-          "confidence": 0.92
+          "confidence": 0.98
         },
         {
           "claim_id": "CLM-PRIYA-PT-002",
@@ -34,14 +39,14 @@
             "icd10",
             "cpt"
           ],
-          "confidence": 0.79
+          "confidence": 0.98
         }
       ]
     }
   },
   {
     "step": 2,
-    "timestamp": "2026-12-07T11:08:28.538702+00:00",
+    "timestamp": "2026-12-07T11:37:58.382191+00:00",
     "node": "coding_validator",
     "event_type": "reflection",
     "status": "fail",
@@ -58,7 +63,7 @@
   },
   {
     "step": 3,
-    "timestamp": "2026-12-07T11:08:28.539169+00:00",
+    "timestamp": "2026-12-07T11:37:58.383629+00:00",
     "node": "clinical_code_enrichment",
     "event_type": "tool_call",
     "status": "ok",
@@ -78,7 +83,7 @@
   },
   {
     "step": 4,
-    "timestamp": "2026-12-07T11:08:28.539219+00:00",
+    "timestamp": "2026-12-07T11:37:58.383741+00:00",
     "node": "clinical_code_enrichment",
     "event_type": "tool_call",
     "status": "ok",
@@ -99,7 +104,7 @@
   },
   {
     "step": 5,
-    "timestamp": "2026-12-07T11:08:28.539274+00:00",
+    "timestamp": "2026-12-07T11:37:58.383870+00:00",
     "node": "clinical_code_enrichment",
     "event_type": "tool_call",
     "status": "ok",
@@ -118,7 +123,7 @@
   },
   {
     "step": 6,
-    "timestamp": "2026-12-07T11:08:28.539303+00:00",
+    "timestamp": "2026-12-07T11:37:58.383940+00:00",
     "node": "clinical_code_enrichment",
     "event_type": "tool_call",
     "status": "ok",
@@ -139,7 +144,7 @@
   },
   {
     "step": 7,
-    "timestamp": "2026-12-07T11:08:28.539320+00:00",
+    "timestamp": "2026-12-07T11:37:58.383982+00:00",
     "node": "clinical_code_enrichment",
     "event_type": "retry",
     "status": "ok",
@@ -150,7 +155,7 @@
   },
   {
     "step": 8,
-    "timestamp": "2026-12-07T11:08:28.539597+00:00",
+    "timestamp": "2026-12-07T11:37:58.384753+00:00",
     "node": "coding_validator",
     "event_type": "reflection",
     "status": "ok",
@@ -163,7 +168,7 @@
   },
   {
     "step": 9,
-    "timestamp": "2026-12-07T11:08:28.540008+00:00",
+    "timestamp": "2026-12-07T11:37:58.386016+00:00",
     "node": "cob_strategist",
     "event_type": "tool_call",
     "status": "ok",
@@ -187,7 +192,7 @@
   },
   {
     "step": 10,
-    "timestamp": "2026-12-07T11:08:28.540142+00:00",
+    "timestamp": "2026-12-07T11:37:58.386746+00:00",
     "node": "cob_strategist",
     "event_type": "tool_call",
     "status": "ok",
@@ -201,7 +206,7 @@
   },
   {
     "step": 11,
-    "timestamp": "2026-12-07T11:08:28.540540+00:00",
+    "timestamp": "2026-12-07T11:37:58.387407+00:00",
     "node": "cob_strategist",
     "event_type": "tool_call",
     "status": "ok",
@@ -216,7 +221,7 @@
   },
   {
     "step": 12,
-    "timestamp": "2026-12-07T11:08:28.540599+00:00",
+    "timestamp": "2026-12-07T11:37:58.387502+00:00",
     "node": "cob_strategist",
     "event_type": "tool_call",
     "status": "ok",
@@ -240,7 +245,7 @@
   },
   {
     "step": 13,
-    "timestamp": "2026-12-07T11:08:28.540648+00:00",
+    "timestamp": "2026-12-07T11:37:58.387586+00:00",
     "node": "cob_strategist",
     "event_type": "tool_call",
     "status": "ok",
@@ -254,7 +259,7 @@
   },
   {
     "step": 14,
-    "timestamp": "2026-12-07T11:08:28.540821+00:00",
+    "timestamp": "2026-12-07T11:37:58.387916+00:00",
     "node": "cob_strategist",
     "event_type": "tool_call",
     "status": "ok",
@@ -269,7 +274,7 @@
   },
   {
     "step": 15,
-    "timestamp": "2026-12-07T11:08:28.541339+00:00",
+    "timestamp": "2026-12-07T11:37:58.388914+00:00",
     "node": "financial_critic",
     "event_type": "critique",
     "status": "ok",
@@ -282,7 +287,7 @@
   },
   {
     "step": 16,
-    "timestamp": "2026-12-07T11:08:28.542006+00:00",
+    "timestamp": "2026-12-07T11:37:58.390239+00:00",
     "node": "generate_outputs",
     "event_type": "node_enter",
     "status": "ok",
@@ -297,7 +302,7 @@
   },
   {
     "step": 17,
-    "timestamp": "2026-12-07T11:08:28.542506+00:00",
+    "timestamp": "2026-12-07T11:37:58.391300+00:00",
     "node": "compliance_reviewer",
     "event_type": "reflection",
     "status": "ok",
@@ -347,7 +352,7 @@
   },
   {
     "step": 18,
-    "timestamp": "2026-12-07T11:08:36.914210+00:00",
+    "timestamp": "2026-12-07T11:38:04.049946+00:00",
     "node": "finalize_artifacts",
     "event_type": "output",
     "status": "ok",
